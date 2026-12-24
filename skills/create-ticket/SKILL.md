@@ -137,7 +137,7 @@ Downgrade paths:
 An `auto` ticket gets **one** correction round in CI, not a budget to spend. That
 is deliberate, and it is what keeps the five axes honest.
 
-It is also not an arbitrary number. `ship`'s B.0 sizes its fix budget from changed
+It is also not an arbitrary number. `push`'s B.0 sizes its fix budget from changed
 lines of code, and its bottom tier — under 600 — is one round. A ticket that passes
 the blast-radius axis produces a diff far below that, so `auto` work lands in the
 one-round tier by construction rather than by decree. A ticket whose diff comes back
@@ -346,7 +346,7 @@ Two labels drive execution:
 the fail-safe default: an executor that files its own follow-ups must not be
 able to start them.
 
-Promotion happens at exactly two points, both owned by `ship` and `orchestrate`:
+Promotion happens at exactly two points, both owned by `push` and `orchestrate`:
 
 - **Standalone ship** — no waves in flight, so promote right after the merge.
 - **Under orchestrate** — hold through the whole run, promote after the last

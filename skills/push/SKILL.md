@@ -1,11 +1,11 @@
 ---
-name: ship
+name: push
 description: Commit, push, open a PR, recursively address CI and bot review feedback within a size-derived fix budget, then by default resolve threads, squash-merge, and watch the deploy. Use --no-merge to stop when the PR is clean and ready. Use when asked to ship a branch, open a PR, watch CI, address review feedback, or land a PR.
 metadata:
   short-description: Commit, PR, review rounds, merge, deploy watch
 ---
 
-# /ship
+# /push
 
 One skill, three phases:
 
@@ -14,7 +14,7 @@ One skill, three phases:
 - **Phase C — Land:** *(default; skipped only with `--no-merge`)* resolve the review threads,
   squash-merge, watch the deploy. A PR is shipped when it deployed, not when it was mergeable.
 
-Every step is a no-op if its work is already done, so `/ship` can be invoked from any state (on main with dirty tree, on a feature branch uncommitted, committed-not-pushed, PR-already-open, PR-open-with-failing-CI).
+Every step is a no-op if its work is already done, so `/push` can be invoked from any state (on main with dirty tree, on a feature branch uncommitted, committed-not-pushed, PR-already-open, PR-open-with-failing-CI).
 
 ## Runtime adapters
 
@@ -22,12 +22,12 @@ This skill is runtime-neutral. Wherever it names a capability, use your runtime'
 
 | Capability | Claude Code | Codex CLI |
 |---|---|---|
-| Invoke | `/ship` — recommended `/loop /ship`, so the watch phase can self-pace | `$ship`, or `/skills` → ship |
+| Invoke | `/push` — recommended `/loop /push`, so the watch phase can self-pace | `$push`, or `/skills` → push |
 | Tick / wait | `ScheduleWakeup(delaySeconds=…)` | `sleep <N>` inline in the shell |
 | Sub-agent | `Agent` tool | `spawn_agent` + `wait` (requires `multi_agent = true`) |
 | Notify | terminal block (see B.2) | terminal block (see B.2) |
 
-Under Claude Code invoked as plain `/ship` (no `/loop`), `ScheduleWakeup` won't auto-resume — complete one tick, then tell the user to re-invoke as `/loop /ship <N>`.
+Under Claude Code invoked as plain `/push` (no `/loop`), `ScheduleWakeup` won't auto-resume — complete one tick, then tell the user to re-invoke as `/loop /push <N>`.
 
 Everything else is identical across runtimes. If yours lacks a primitive above, say so and degrade to inline polling — never silently skip a phase.
 
@@ -279,11 +279,11 @@ This phase loops. Each tick = gather state, decide, act, sleep (or stop).
 
 At the end of each tick, if not done, wait ~270s before the next tick. 270s stays inside the 5-min prompt-cache TTL; CI runs ~10–12 min so 2–3 cache-warm ticks cover a typical cycle.
 
-- **Claude Code (recommended: invoked as `/loop /ship`)**:
+- **Claude Code (recommended: invoked as `/loop /push`)**:
   ```
-  ScheduleWakeup(delaySeconds=270, prompt="Continue /ship watch for PR #<N>", reason="Polling CI for PR #<N>")
+  ScheduleWakeup(delaySeconds=270, prompt="Continue /push watch for PR #<N>", reason="Polling CI for PR #<N>")
   ```
-- **Claude Code (invoked as plain `/ship`)**: `ScheduleWakeup` won't auto-resume cleanly. Complete one Phase B tick, then print: *"PR opened at <url>. CI is running. Re-run as `/loop /ship <N>` for unattended watch, or call /ship again later to re-check."* Then exit.
+- **Claude Code (invoked as plain `/push`)**: `ScheduleWakeup` won't auto-resume cleanly. Complete one Phase B tick, then print: *"PR opened at <url>. CI is running. Re-run as `/loop /push <N>` for unattended watch, or call /push again later to re-check."* Then exit.
 - **Codex CLI**: use the runtime's equivalent (long-running session ticks). If no scheduling primitive exists, the agent should poll inline with bounded waits or instruct the user to re-invoke.
 
 ## B.0 Fix-iteration budget
@@ -376,7 +376,7 @@ Loop rules:
    each valid implementation or production-facing gap as `DEFER_TO_TICKET` and proceed. Do not
    spend review rounds solely to chase P2 hardening suggestions.
 
-`SKIP_WITH_REPLY` and `DEFER_TO_TICKET` never consume an iteration. Re-invoking `/ship`, changing
+`SKIP_WITH_REPLY` and `DEFER_TO_TICKET` never consume an iteration. Re-invoking `/push`, changing
 runtime, or compacting context does not reset the budget or used count. Reconstruct prior fix
 iterations from replies and fix commits when needed.
 
@@ -414,7 +414,7 @@ When stopping, print a clearly visible terminal block (no system notifier — te
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║  /ship — PAUSED, NEED YOUR INPUT                             ║
+║  /push — PAUSED, NEED YOUR INPUT                             ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  PR: <url>                                                   ║
 ║  Reason: <one line>                                          ║
@@ -438,7 +438,7 @@ When done, print:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║  /ship — DONE ✓                                              ║
+║  /push — DONE ✓                                              ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  PR: <url>                                                   ║
 ║  Validation complete, mergeable, bot comments addressed.        ║
@@ -612,7 +612,7 @@ passed.
 Follow-ups filed in B.4 carry `agent:queued` — eligible, held. Something has to
 release them or they are just a differently-labelled backlog.
 
-- **Standalone `/ship`** — no waves are in flight, so **this run promotes**, at
+- **Standalone `/push`** — no waves are in flight, so **this run promotes**, at
   C.5, after the merge lands.
 - **Invoked by `/orchestrate`** — **do not promote.** Orchestrate holds the whole
   queue and releases it at its Step 10, after the final wave merges.
@@ -723,7 +723,7 @@ top of it is the wrong move.
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║  /ship — LANDED ✓                                            ║
+║  /push — LANDED ✓                                            ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  PR: <url>  →  merged as <sha>                               ║
 ║  Deploy: <workflow> — <green | n/a> — <url>                  ║

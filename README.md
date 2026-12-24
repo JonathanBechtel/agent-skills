@@ -3,7 +3,7 @@
 The orchestrator skill chain, as one source shared by Claude Code and Codex CLI.
 
 ```
-/create-product-pitch  →  tech spec  →  /create-qa-checklist  →  /create-project  →  /orchestrate  →  /ship
+/create-product-pitch  →  tech spec  →  /create-qa-checklist  →  /create-project  →  /orchestrate  →  /push
 ```
 
 Each skill is one package directory. Both runtimes read that same directory
