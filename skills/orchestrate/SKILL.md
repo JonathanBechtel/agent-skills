@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Run a GitHub Project's tickets to landed code - dependency DAG, integration waves, parallel agents, then the ship skill for PR, review rounds, merge, and deploy watch. Unattended by default. Use when asked to orchestrate a project, run a project's tickets, fan out tickets to agents, or continue an agent project.
+description: Run a GitHub Project's tickets to landed code - dependency DAG, integration waves, parallel agents, then the push skill for PR, review rounds, merge, and deploy watch. Unattended by default. Use when asked to orchestrate a project, run a project's tickets, fan out tickets to agents, or continue an agent project.
 metadata:
   short-description: Run a GitHub Project's tickets through to merged code
 ---
@@ -42,7 +42,7 @@ If your runtime cannot spawn sub-agents, **stop and say so**. Do not simulate pa
 - `--waves off` — force single-branch mode regardless of project size
 - `--yes` — skip the execution-plan confirmation in Step 4
 
-**Autonomous and merging by default** — stopping to ask costs a day, not a minute. The `ship` skill's **Autonomy contract** governs what may proceed alone and what must still hard-stop; read it there and apply it verbatim. `--attended` reverts to ask-first.
+**Autonomous and merging by default** — stopping to ask costs a day, not a minute. The `push` skill's **Autonomy contract** governs what may proceed alone and what must still hard-stop; read it there and apply it verbatim. `--attended` reverts to ask-first.
 
 ## Repo conventions take precedence
 
@@ -196,11 +196,11 @@ If the gate fails: diagnose, and dispatch a fix agent scoped to the failure (sti
 
 #### 7.4 Ship the wave
 
-Invoke the **`ship`** skill on the wave branch:
+Invoke the **`push`** skill on the wave branch:
 
 ```
-/ship --autonomous --merge          # Claude Code
-$ship --autonomous --merge          # Codex CLI
+/push --autonomous --merge          # Claude Code
+$push --autonomous --merge          # Codex CLI
 ```
 
 (`--no-merge` if the user passed it; drop `--autonomous` under `--attended`.)
@@ -311,7 +311,7 @@ The two tables are the honest answer to "is this project closed?" The promoted l
 - **Keep the main context clean.** Extract pass/fail, commit sha, test counts from agent results; discard the rest.
 - **Commit discipline.** Each ticket produces its own commit(s). The orchestrator never commits ticket code directly.
 - **Label hygiene.** Each agent updates its own ticket to `status:done`. If one forgets, do it after confirming success. `status:done` records that an agent *finished*, not that the code landed — closure comes from the merge, via the `Closes #<n>` lines ship puts in the PR body. Do not close a ticket by hand at this point; the wave has not merged yet.
-- **The autonomy contract is `ship`'s.** Don't invent a second set of stop conditions here. Read it there, apply it identically.
+- **The autonomy contract is `push`'s.** Don't invent a second set of stop conditions here. Read it there, apply it identically.
 - **Bounded runs stay bounded.** Follow-up tickets get filed, never absorbed into the wave that found them.
 
 ## Agent prompt template
